@@ -1,0 +1,341 @@
+1. Estrutura de pastas criada
+
+A base do projeto foi organizada seguindo padrão profissional de backend.
+
+Foram criadas pastas separadas para:
+
+models
+schemas
+repositories
+services
+routers
+database
+core
+
+2. Aplicação FastAPI inicial criada
+
+Arquivo main.py criado.
+
+Aplicação FastAPI inicializada corretamente.
+
+Servidor uvicorn configurado.
+
+Aplicação já executa localmente.
+
+3. Rotas iniciais criadas
+
+Foram criados módulos de rotas:
+
+user_router
+book_router
+loan_router
+
+Cada módulo possui seu próprio APIRouter.
+
+Objetivo:
+organizar endpoints por domínio do sistema.
+
+4. Conexão com banco criada
+
+Arquivo de conexão configurado usando SQLAlchemy.
+
+Foi criado:
+
+engine
+Base (declarative_base)
+
+Base será herdado pelos models para transformar classes Python em tabelas SQL.
+
+Exemplo conceitual:
+
+classe Python → tabela no banco
+
+5. Entendimento do fluxo da arquitetura
+
+Foi compreendido que:
+
+Router não acessa banco diretamente
+
+Service contém regras de negócio
+
+Repository acessa banco
+
+Banco armazena dados
+
+Fluxo da aplicação:
+
+requisição HTTP → router → service → repository → database
+
+6. Entendimento do Repository Pattern
+
+Repository é responsável por centralizar operações de banco:
+
+criar registros
+buscar registros
+listar registros
+deletar registros
+atualizar registros
+
+Isso evita acesso direto ao banco em vários lugares do sistema.
+
+Benefícios:
+
+organização
+manutenção facilitada
+reutilização de código
+facilidade de testes
+padronização do acesso a dados
+
+7. Entendimento do uso do sessionmaker
+
+Session representa uma conexão ativa com o banco.
+
+Session permite:
+
+salvar dados
+buscar dados
+alterar dados
+remover dados
+
+Depends do FastAPI será usado para injetar a sessão automaticamente nas rotas.
+
+Isso garante que cada requisição possua uma conexão controlada com o banco.
+
+8. Criação do Model User
+
+Foi criado o model User utilizando SQLAlchemy.
+
+O model define como a tabela será criada no banco.
+
+Campos implementados:
+
+id
+name
+email
+password
+admin
+created_at
+
+O model representa a estrutura da tabela no banco de dados.
+
+Classe Python → tabela SQL
+
+Cada atributo da classe representa uma coluna no banco.
+
+Foi compreendido que não é obrigatório passar o nome da coluna explicitamente no Column, pois o SQLAlchemy já usa o nome do atributo como padrão.
+
+9. Criação dos Schemas com Pydantic
+
+Foram criados schemas para validar dados da API.
+
+Separação aplicada:
+
+UserBase
+UserCreate
+UserResponse
+
+Entendimento adquirido:
+
+Schema não representa tabela no banco.
+
+Schema representa:
+
+validação de dados de entrada
+formatação de dados de saída
+
+UserBase contém campos comuns:
+
+name
+email
+
+UserCreate representa dados enviados pelo usuário ao criar conta:
+
+name
+email
+password
+
+UserResponse representa dados retornados pela API:
+
+id
+name
+email
+admin
+
+Configuração:
+
+from_attributes = True
+
+permite converter automaticamente objetos do SQLAlchemy em JSON de resposta.
+
+10. Entendimento da diferença entre Schema e Model
+
+Foi compreendido que:
+
+Schema valida dados da API
+Model representa estrutura da tabela no banco
+
+Fluxo:
+
+JSON da requisição → convertido em Schema → transformado em Model → salvo no banco → convertido em JSON de resposta
+
+11. Implementação inicial do UserRepository
+
+Foi criado o UserRepository com operações básicas:
+
+create_user
+get_user_by_id
+get_user_by_email
+list_users
+
+O repository possui apenas responsabilidade de comunicação com o banco.
+
+Ele não contém regras de negócio complexas.
+
+Ele traduz operações Python em SQL.
+
+Exemplo de operação:
+
+session.add(objeto)
+session.commit()
+
+O commit confirma a transação no banco.
+
+session.refresh(objeto) atualiza o objeto com dados gerados pelo banco (como id automático).
+
+12. Entendimento do fluxo de criação de usuário
+
+Foi compreendido que:
+
+não se envia Schema diretamente para o banco.
+
+primeiro o Schema valida os dados.
+
+depois os dados são convertidos em um objeto Model.
+
+exemplo conceitual:
+
+UserCreate → valida dados da API
+
+User (Model) → representa linha da tabela
+
+Esse objeto é enviado ao repository para persistência.
+
+13. Implementação do primeiro endpoint funcional
+
+Foi criado endpoint inicial de criação de usuário.
+
+Fluxo implementado:
+
+rota recebe dados da requisição
+dados são validados pelo schema
+repository verifica se email já existe
+se existir → erro HTTPException
+se não existir → objeto User é criado
+objeto é salvo no banco
+objeto salvo é retornado
+
+Esse foi o primeiro fluxo completo da arquitetura funcionando na prática.
+
+14. Entendimento da responsabilidade do get_session
+
+Foi compreendido que:
+
+get_session fornece uma sessão de banco controlada para cada requisição.
+
+Isso evita:
+
+conexões abertas indefinidamente
+problemas de concorrência
+falhas no banco
+
+Depends injeta automaticamente a sessão nas rotas.
+
+Estado atual do projeto
+
+Até o momento:
+
+estrutura do projeto está pronta
+
+fastapi funcionando
+
+conexão com banco funcionando
+
+model User criado
+
+schemas User criados
+
+repository User criado
+
+primeiro endpoint funcional implementado
+
+fluxo completo da arquitetura compreendido na prática
+
+entendimento da diferença entre schema e model consolidado
+
+entendimento inicial de separação de responsabilidades consolidado
+
+Próximo passo do desenvolvimento
+
+Evoluir implementação da camada Service.
+
+Separar regras de negócio da rota.
+
+Organizar fluxo:
+
+Router → Service → Repository
+
+Criar regras como:
+
+verificar se email já existe antes de criar usuário
+definir valores padrão
+organizar validações de negócio
+
+Criar response_model nas rotas.
+
+Implementar operações adicionais:
+
+buscar usuário por id
+listar usuários
+remover usuário
+atualizar usuário
+
+Objetivo do próximo passo
+
+Consolidar entendimento da camada Service.
+
+Compreender melhor separação de responsabilidades.
+
+Evitar lógica de negócio diretamente nas rotas.
+
+Criar fluxo mais próximo de aplicações reais.
+
+Observações importantes
+
+O projeto está sendo construído com foco em aprendizado profundo.
+
+Código pronto não é desejado.
+
+O objetivo é compreender:
+
+por que cada parte existe
+qual problema ela resolve
+como as partes se conectam
+como estruturar sistemas reais
+
+Resumo rápido do progresso
+
+estrutura criada
+fastapi funcionando
+rotas criadas
+conexão com banco criada
+model user criado
+schemas user criados
+repository user criado
+primeiro endpoint funcional criado
+fluxo completo compreendido
+
+próxima etapa:
+
+implementar camada service corretamente
+expandir CRUD de User
+manter arquitetura organizada
